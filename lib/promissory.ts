@@ -1,6 +1,6 @@
 import type {Row,DataSet} from './data';
 export function openNotes(data:DataSet,sale:Row):Array<Row&{balance:number}>{
- if(sale.status!=='Ativa')return [];
+ if(sale.status!=='Ativa'||sale.payment_method!=='Carnê')return [];
  return data.installments.filter(p=>p.sale_id===sale.id&&!p.canceled).map((p):Row&{balance:number}=>({...p,balance:Number(p.amount_cents)-data.receipts.filter(r=>r.installment_id===p.id).reduce((sum,r)=>sum+Number(r.amount_cents),0)})).filter(p=>p.balance>0).sort((a,b)=>a.number-b.number);
 }
 export function brazilToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
