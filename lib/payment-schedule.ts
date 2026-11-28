@@ -3,7 +3,7 @@ export type ScheduleRow={id:string;installmentId?:string;kind:'entry'|'installme
 export type PaymentSchedule={saleId:string;number:string;customerId:string;customerName:string;phone:string;product:string;total:number;received:number;referral:number;trade:number;balance:number;paymentCount:number;paidCount:number;rows:ScheduleRow[]};
 const localDate=(value:unknown)=>{const raw=String(value||'');if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;const date=new Date(raw);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(date):''};
 export function paymentSchedule(data:DataSet,sale:Row,today:string):PaymentSchedule|null{
- if(sale.status!=='Ativa')return null;
+ if(sale.status!=='Ativa'||sale.payment_method!=='Carnê')return null;
  const customer=data.customers.find(c=>c.id===sale.customer_id)||sale.customer_snapshot||{};
  const receipts=data.receipts.filter(r=>r.sale_id===sale.id&&(!r.store_id||!sale.store_id||r.store_id===sale.store_id));
  const referralMethod='Programa de indicação';
