@@ -46,3 +46,18 @@ referred=paymentSchedule(referralData,sale,'2026-11-03');assert.equal(referred.r
 console.log('PASS indicação no cronograma: crédito separado, pagamento misto, texto WhatsApp, imagem e estorno.');
 
 delete globalThis.document;
+
+const {groupCustomerSales}=await import('../lib/customer-sales.ts');
+const {openNotes}=await import('../lib/promissory.ts');
+const grouped={...data,customers:[{id:'client',name:'Cliente teste'},{id:'same-name',name:'Cliente teste'}],sales:[sale,{...sale,id:'other-sale',total_cents:10000},{...sale,id:'cancelled',status:'Cancelada',total_cents:999999},{...sale,id:'different',customer_id:'same-name',total_cents:1000}],receipts:[...data.receipts,{id:'card',sale_id:'other-sale',amount_cents:10000,method:'Crédito'}],retail_payments:[{id:'card',sale_id:'other-sale',gross_cents:10000,net_cents:9000,settled_date:null}]};
+const groups=groupCustomerSales(grouped);
+assert.equal(groups.length,2,'Same names do not merge different customer IDs');
+const group=groups.find(g=>g.id==='customer:client');
+assert.equal(group.sales.length,3,'Cancelled sales retained in history');
+assert.equal(group.sold,1210000,'Cancelled sales excluded from totals');
+assert.equal(group.received,50000,'Unsettled card is not cash received');
+assert.equal(group.balance,1150000,'Customer balance excludes already paid card');
+assert.equal(openNotes(data,{...sale,payment_method:'Boleto'}).length,0);
+assert.equal(openNotes(data,{...sale,payment_method:'PIX'}).length,0);
+assert.equal(openNotes(data,sale).length,dates.length);
+console.log('PASS agrupamento por cliente, totais, histórico de cancelamentos e promissórias exclusivas do carnê.');
