@@ -6,7 +6,7 @@ const imageSource=(await readFile(new URL('../lib/payment-schedule-image.ts',imp
 const imageModule=ts.transpileModule(imageSource,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const {paymentScheduleImages}=await import('data:text/javascript;base64,'+Buffer.from(imageModule).toString('base64'));
 const dates=['2026-11-02','2026-11-09','2026-11-16','2026-11-23','2026-11-30','2026-12-07','2026-12-14','2026-12-21','2026-12-28','2027-01-04','2027-01-11','2027-01-18','2027-01-25','2027-02-01','2027-02-08','2027-02-15','2027-02-22','2027-03-01','2027-03-08','2027-03-15','2027-03-22','2027-03-29'];
-const sale={id:'sale',store_id:'store',number:17,customer_id:'client',status:'Ativa',total_cents:1200000,created_at:'2026-10-29T15:00:00Z'};
+const sale={id:'sale',store_id:'store',number:17,customer_id:'client',status:'Ativa',payment_method:'Carnê',total_cents:1200000,created_at:'2026-10-29T15:00:00Z'};
 const data={sales:[sale],customers:[{id:'client',name:'Cliente teste',phone:'21999999999'}],sale_items:[{sale_id:'sale',label:'iPhone 17 Pro Max'}],receipts:[{id:'entry',sale_id:'sale',store_id:'store',installment_id:null,amount_cents:50000,created_at:'2026-10-29T15:00:00Z'}],installments:dates.map((date,i)=>({id:'p'+i,sale_id:'sale',store_id:'store',number:i+1,due_date:date,amount_cents:i===1?100000:50000}))};
 const before=JSON.stringify(data);
 let plan=paymentSchedule(data,sale,'2026-11-02');
@@ -19,6 +19,7 @@ const partial=structuredClone(data);partial.receipts.push({id:'part',sale_id:'sa
 let partialPlan=paymentSchedule(partial,sale,'2026-11-03');assert.equal(partialPlan.rows[1].status,'partial');assert.equal(partialPlan.rows[1].balance,40000);
 partial.receipts.push({id:'reverse',reversal_of:'part',sale_id:'sale',installment_id:'p0',amount_cents:-10000});assert.equal(paymentSchedule(partial,sale,'2026-11-03').rows[1].status,'late');
 assert.equal(paymentSchedule(data,{...sale,status:'Cancelada'},'2026-11-02'),null);
+for(const method of ['Boleto','PIX','Dinheiro','Crédito','Débito',undefined])assert.equal(paymentSchedule(data,{...sale,payment_method:method},'2026-11-02'),null);
 const text=paymentScheduleText(plan,'Ultrafone');assert.match(text,/✅ 02\/11\/2026.*PAGO/);assert.match(text,/12\.000,00/);assert.match(text,/23 pagamentos/);assert.doesNotMatch(text,/CPF|IMEI/);
 assert.match(paymentScheduleText(partialPlan,'Ultrafone'),/PARCIAL.*quitado.*100,00.*falta.*400,00/);
 const corrected=structuredClone(data);corrected.receipts.push({id:'reversed-entry',sale_id:'sale',reversal_of:'entry',installment_id:null,amount_cents:-50000,created_at:'2026-11-02T15:00:00Z'},{id:'new-entry',sale_id:'sale',installment_id:null,amount_cents:50000,created_at:'2026-11-02T02:00:00Z'});
