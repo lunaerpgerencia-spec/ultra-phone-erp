@@ -1,5 +1,7 @@
 import type {Row} from './data';
-export const nonImeiSections=['Relógios','Acessórios','Moto elétrica','Artigos infantis','Produtos sem IMEI'];
+// These sections share the existing non-IMEI category accepted by the database.
+export const retailStockSections=['Artigos infantis','Maquiagem'];
+export const nonImeiSections=['Relógios','Acessórios','Moto elétrica',...retailStockSections,'Produtos sem IMEI'];
 export const stockSections=['iPhone','Samsung','Motorola','Xiaomi','HOTWAV','Tablets',...nonImeiSections,'Outros'];
 const clean=(v:unknown)=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ');
 const key=(v:unknown)=>clean(v).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -12,7 +14,7 @@ export function quantityBatch(request:string,quantity:number){
 }
 export function deviceSection(d:Row){
  const explicit=String(d.specs?.stock_section||'').trim();
- if(explicit==='Produtos sem IMEI'&&d.specs?.retail_category==='Artigos infantis')return 'Artigos infantis';
+ if(explicit==='Produtos sem IMEI'&&retailStockSections.includes(d.specs?.retail_category))return d.specs.retail_category as string;
  if(explicit){return stockSections.find(s=>key(s)===key(explicit))||explicit;}
  if(nonImeiSection(d.product_type))return nonImeiSection(d.product_type)!;
  const model=clean(d.model).toLowerCase(),brand=clean(d.brand).toLowerCase();
