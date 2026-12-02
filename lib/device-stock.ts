@@ -38,6 +38,22 @@ export function promotionPrice(d:Row):number|null{
  return typeof promo==='number'&&Number.isSafeInteger(promo)&&promo>0&&promo<regular?promo:null;
 }
 export type StockGroup={id:string;section:string;model:string;units:Row[]};
+/** Keep serialized units individual and collect interchangeable retail stock. */
+export function stockRows(group:StockGroup):Row[][]{
+ const rows=new Map<string,Row[]>();
+ for(const unit of group.units){
+  const individual=!nonImeiSection(group.section)||unit.imei||unit.imei2||unit.serial;
+  const id=individual?unit.id:JSON.stringify([
+   clean(unit.model).toLowerCase(),clean(unit.brand).toLowerCase(),unit.barcode||'',unit.storage||'',
+   unit.color||'',unit.condition||'',unit.status||'',unit.price_cents,promotionPrice(unit),
+   unit.credit_price_cents??unit.price_cents,unit.book_price_cents??unit.price_cents
+  ]);
+  const existing=rows.get(id);
+  if(existing)existing.push(unit);
+  else rows.set(id,[unit]);
+ }
+ return [...rows.values()];
+}
 export type CustomerProduct={id:string;unitIds:string[];section:string;model:string;storage:string;color:string;condition:string;quantity:number;price_cents:number;promotion_price_cents?:number;credit_price_cents:number;book_price_cents:number;warranty_days:number};
 export function customerProducts(devices:Row[]){
  const result=new Map<string,CustomerProduct>();
