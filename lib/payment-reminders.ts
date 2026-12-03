@@ -34,3 +34,10 @@ export function paymentReminderLink(rows:PaymentReminder[],store:string){
  if(new Set(rows.map(r=>r.phone)).size!==1)throw Error('Confira o telefone do cliente.');
  return `https://wa.me/${rows[0].phone}?text=${encodeURIComponent(paymentReminderMessage(rows,store))}`;
 }
+
+// Eligibility for the future automatic due-date job. Manual reminders remain unchanged.
+export function automaticCarnetReminders(data:DataSet,today:string):PaymentReminder[]{
+ const carnetSales=new Set(data.sales.filter(s=>s.status==='Ativa'&&s.payment_method==='Carnê').map(s=>s.id));
+ const currentCustomers=new Map(data.customers.map(c=>[c.id,c]));
+ return paymentReminders(data,today).filter(r=>r.status==='today'&&carnetSales.has(r.saleId)&&!!r.phone&&whatsappPhone(currentCustomers.get(r.customerId)?.phone)===r.phone);
+}

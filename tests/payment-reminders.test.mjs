@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {paymentReminders,paymentReminderMessage,paymentReminderLink,whatsappPhone} from '../lib/payment-reminders.ts';
+import {automaticCarnetReminders,paymentReminders,paymentReminderMessage,paymentReminderLink,whatsappPhone} from '../lib/payment-reminders.ts';
 const data={
  sales:[{id:'sale',number:12,status:'Ativa',store_id:'store',customer_id:'alice',payment_method:'Boleto',customer_snapshot:{name:'Nome antigo',phone:'21988888888'}},{id:'carnet',number:13,status:'Ativa',store_id:'store',customer_id:'bob',payment_method:'Carnê'},{id:'cancel',number:14,status:'Cancelada',store_id:'store',customer_id:'alice'}],
  customers:[{id:'alice',name:'Alice & Família',phone:'(21) 99999-9999',document:'nao-incluir-cpf',family_phone:'21977777777'},{id:'bob',name:'Beto',phone:''}],
@@ -44,3 +44,9 @@ const paidNow=structuredClone(data);paidNow.receipts.push({installment_id:'today
 assert.ok(!paymentReminders(paidNow,'2026-11-01').some(r=>r.id==='today'),'Payment refresh removes a newly paid installment from the draft');
 assert.equal(JSON.stringify(data),before);
 console.log('PASS avisos: hoje, atrasos, futuros, saldo parcial com estorno, exclusão de quitadas/canceladas, separação por cliente, telefone atual, ausência de telefone, mensagem e URL codificadas, mudança de dia e dados preservados.');
+
+assert.deepEqual(automaticCarnetReminders(data,'2026-11-01'),[],'Never auto-send boleto or missing contact');
+const carnetData=structuredClone(data);carnetData.sales[0].payment_method='Carnê';
+assert.deepEqual(automaticCarnetReminders(carnetData,'2026-11-01').map(r=>r.id),['today']);
+carnetData.receipts.push({installment_id:'today',amount_cents:7000});
+assert.deepEqual(automaticCarnetReminders(carnetData,'2026-11-01'),[],'Paid installments excluded');
