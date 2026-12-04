@@ -38,8 +38,19 @@ function printStockLabels(rows:Row[]){
  popup.opener=null;
  const html=labels.map(d=>'<article class="label"><strong>ULTRA FONE</strong><div class="model">'+labelText(stockModelName(d))+'</div><div class="info">'+labelText([d.storage,d.color].filter(Boolean).join(' · '))+'</div>'+(promotionPrice(d)!==null?'<div class="label-original">De: '+labelText(money(d.price_cents))+'</div><div class="label-price">PROMOÇÃO À VISTA: '+labelText(money(promotionPrice(d)!))+'</div>':'<div class="label-price">À vista: '+labelText(money(d.price_cents))+'</div>')+''+labelCodes(d).map(c=>'<div class="barcode">'+barcodeSVG(c.value)+'<div>'+labelText(c.name)+': '+labelText(c.value)+'</div></div>').join('')+'</article>').join('');
  popup.document.open();
- popup.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Etiquetas de estoque | Ultra Fone</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#fff;color:#000;font:12px Arial,sans-serif}.toolbar{padding:12px;background:#edf2f7;margin-bottom:12px}.toolbar button{padding:10px 18px;cursor:pointer}.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2mm;max-width:190mm;margin:auto}.label{height:64mm;min-width:0;overflow:hidden;border:1px dashed #aaa;padding:2mm;text-align:center;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;align-items:center;justify-content:center}.label strong{font-size:11px}.model{font-weight:bold;font-size:12px;max-width:100%;overflow-wrap:anywhere}.info{font-size:10px}.label-original{font-size:11px;text-decoration:line-through}.label-price{font-size:15px;font-weight:700;line-height:1.2;margin-top:1mm}.barcode{margin-top:1mm;width:100%;font:10px monospace;line-height:1.1;overflow-wrap:anywhere}.barcode svg{display:block;margin:auto}@media print{.toolbar{display:none}.sheet{margin:0;max-width:none}}</style></head><body><div class="toolbar"><button id="print" type="button">Imprimir etiquetas</button> <span>'+labels.length+' etiqueta(s) · A4 · escala 100% · desative cabeçalhos e rodapés</span></div><main class="sheet">'+html+'</main></body></html>');
+ popup.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Etiquetas de estoque | Ultra Fone</title><style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#000;font:12px Arial,sans-serif}.toolbar{padding:12px;background:#edf2f7;margin-bottom:12px}.toolbar button{padding:10px 18px;cursor:pointer}.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2mm;max-width:190mm;margin:auto}.label{height:64mm;min-width:0;overflow:hidden;border:1px dashed #aaa;padding:2mm;text-align:center;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;align-items:center;justify-content:center}.label strong{font-size:11px}.model{font-weight:bold;font-size:12px;max-width:100%;overflow-wrap:anywhere}.info{font-size:10px}.label-original{font-size:11px;text-decoration:line-through}.label-price{font-size:15px;font-weight:700;line-height:1.2;margin-top:1mm}.barcode{margin-top:1mm;width:100%;font:10px monospace;line-height:1.1;overflow-wrap:anywhere}.barcode svg{display:block;margin:auto}@media print{.toolbar{display:none}.sheet{margin:0;max-width:none}}</style><style id="paper"></style></head><body><div class="toolbar"><label>Formato <select id="format"><option value="roll">Bobina · uma etiqueta por vez</option><option value="a4">Folha A4</option></select></label> <button id="print" type="button">Imprimir etiquetas</button> <span>'+labels.length+' etiqueta(s) · escala 100% · desative cabeçalhos e rodapés</span></div><main class="sheet">'+html+'</main></body></html>');
  popup.document.close();
+ const format=popup.document.querySelector<HTMLSelectElement>('#format');
+ const paper=popup.document.getElementById('paper');
+ if(format && paper){
+  const updatePaper=()=>{
+   paper.textContent=format.value==='a4'
+    ? '@page{size:A4 portrait;margin:10mm}'
+    : '@page{size:auto;margin:0}.sheet{display:block;max-width:58mm}.label{height:auto;min-height:0;border:0;padding:2mm;break-after:page;page-break-after:always}.label:last-child{break-after:auto;page-break-after:auto}@media print{.sheet{max-width:none;width:100%}}';
+  };
+  updatePaper();
+  format.addEventListener('change',updatePaper);
+ }
  popup.document.getElementById('print')?.addEventListener('click',()=>popup.print());
  return '';
 }
@@ -77,7 +88,7 @@ export function DeviceStock({category,devices,query,editable,techFields,onEdit,o
      const first=units[0], rowId=first.id;
      const isOpen=expanded===rowId;
      const d=isOpen?(units.find(unit=>unit.id===detailUnit)||first):first;
-     const quantityText=quantities[rowId]??String(units.length);
+     const quantityText=quantities[rowId]??'1';
      const quantity=Number(quantityText);
      const validQuantity=Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=units.length;
      const labelUnits=validQuantity?units.slice(0,quantity):[];
