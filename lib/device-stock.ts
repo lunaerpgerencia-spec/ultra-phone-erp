@@ -1,6 +1,6 @@
 import type {Row} from './data';
 // These sections share the existing non-IMEI category accepted by the database.
-export const retailStockSections=['Artigos infantis','Maquiagem'];
+export const retailStockSections=['Artigos infantis','Maquiagem','Artigos de casa'];
 export const nonImeiSections=['Relógios','Acessórios','Moto elétrica',...retailStockSections,'Produtos sem IMEI'];
 export const stockSections=['iPhone','Samsung','Motorola','Xiaomi','HOTWAV','Tablets',...nonImeiSections,'Outros'];
 const clean=(v:unknown)=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ');
