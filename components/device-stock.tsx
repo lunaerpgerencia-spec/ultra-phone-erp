@@ -44,9 +44,16 @@ function printStockLabels(rows:Row[]){
  const paper=popup.document.getElementById('paper');
  if(format && paper){
   const updatePaper=()=>{
-   paper.textContent=format.value==='a4'
-    ? '@page{size:A4 portrait;margin:10mm}'
-    : '@page{size:auto;margin:0}.sheet{display:block;max-width:58mm}.label{height:auto;min-height:0;border:0;padding:2mm;break-after:page;page-break-after:always}.label:last-child{break-after:auto;page-break-after:auto}@media print{.sheet{max-width:none;width:100%}}';
+   if(format.value==='a4'){
+    paper.textContent='@page{size:A4 portrait;margin:10mm}';
+    return;
+   }
+   const rollStyle='@page{margin:0}.sheet{display:block;width:58mm;max-width:none}.label{height:auto;min-height:0;border:0;padding:0 2mm 1mm;justify-content:flex-start;break-after:page}.label:last-child{break-after:auto}';
+   paper.textContent=rollStyle;
+   const pageHeights=Array.from(popup.document.querySelectorAll<HTMLElement>('.label'),label=>Math.ceil(label.getBoundingClientRect().height*25.4/96));
+   const pages=pageHeights.map((height,index)=>'@page stock'+index+'{size:58mm '+height+'mm;margin:0}.label:nth-child('+(index+1)+'){page:stock'+index+'}');
+   const fallbackHeight=pageHeights.reduce((max,height)=>Math.max(max,height),1);
+   paper.textContent=rollStyle+'@page{size:58mm '+fallbackHeight+'mm}@media print{'+pages.join('')+'}';
   };
   updatePaper();
   format.addEventListener('change',updatePaper);
