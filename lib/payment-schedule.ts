@@ -16,7 +16,7 @@ export function paymentSchedule(data:DataSet,sale:Row,today:string):PaymentSched
  for(const p of data.installments.filter(p=>p.sale_id===sale.id&&!p.canceled&&(!p.store_id||!sale.store_id||p.store_id===sale.store_id))){
   const amount=Number(p.amount_cents),paid=Math.max(0,receipts.filter(r=>r.installment_id===p.id).reduce((n,r)=>n+Number(r.amount_cents),0));
   const balance=Math.max(0,amount-paid),date=String(p.due_date).slice(0,10);
-  rows.push({id:p.id,installmentId:p.id,kind:'installment',label:'Parcela '+p.number,date,amount,paid,balance,referral:referralFor(receipts.filter(r=>r.installment_id===p.id)),status:balance===0?'paid':paid>0?'partial':date<today?'late':'pending'});
+  rows.push({id:p.id,installmentId:p.id,kind:'installment',label:'Parcela '+(p.display_number??p.number),date,amount,paid,balance,referral:referralFor(receipts.filter(r=>r.installment_id===p.id)),status:balance===0?'paid':paid>0?'partial':date<today?'late':'pending'});
  }
  const trade=Math.max(0,Number(sale.trade_value_cents||0));
  if(trade>0)rows.push({id:'trade-'+sale.id,kind:'trade',label:'Aparelho na troca (abatimento)',date:localDate(sale.created_at),amount:trade,paid:0,balance:0,status:'trade'});

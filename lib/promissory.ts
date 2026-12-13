@@ -18,7 +18,7 @@ export function notePDF(sale:Row,notes:Row[],debtor:Row,creditor:string){
    function line(s:string,size=9){const limit=Math.floor(510/(size*.56));const words=s.split(/\s+/).flatMap(w=>w.match(new RegExp(`.{1,${limit}}`,'g'))||[]);let row='';for(const word of words){if((row+' '+word).length>limit&&row){draw(row,size);row=''}row+=(row?' ':'')+word}if(row)draw(row,size)}
    function draw(s:string,size:number){body+=`BT /F1 ${size} Tf 1 0 0 1 38 ${y} Tm ${literal(s)} Tj ET\n`;y-=size+4}
    line('NOTA PROMISSÓRIA - '+creditor,12);
-   line(`Venda ${sale.number} | Parcela ${p.number} | Ref. ${String(p.id).slice(0,8)}`);
+   line(`Venda ${sale.number} | Parcela ${p.display_number??p.number} | Ref. ${String(p.id).slice(0,8)}`);
    line(`VALOR: ${money(p.balance)}   VENCIMENTO: ${date(p.due_date)}`,11);
    line(`Por esta nota promissória, prometo pagar, pura e simplesmente, a ${creditor}, ou à sua ordem, a quantia de ${money(p.balance)}, no vencimento acima.`);
    line('Local de pagamento: __________________________________________________________');

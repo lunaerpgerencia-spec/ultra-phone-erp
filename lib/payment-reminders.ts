@@ -18,7 +18,7 @@ export function paymentReminders(data:DataSet,today:string):PaymentReminder[]{
   const due=String(p.due_date||'').slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(due)||!Number.isFinite(Date.parse(due+'T12:00:00Z')))return [];
   const status=due<today?'overdue':due===today?'today':'upcoming';
-  return [{id:p.id,saleId:sale.id,saleNumber:String(sale.number),number:Number(p.number),customerId:sale.customer_id,customerName:String(buyer.name||'Cliente'),phone:whatsappPhone(buyer.phone),due,balance,kind:sale.payment_method==='Boleto'?'Boleto':'Parcela',status,daysLate:status==='overdue'?Math.round((Date.parse(today+'T12:00:00Z')-Date.parse(due+'T12:00:00Z'))/86400000):0}];
+  return [{id:p.id,saleId:sale.id,saleNumber:String(sale.number),number:Number(p.display_number??p.number),customerId:sale.customer_id,customerName:String(buyer.name||'Cliente'),phone:whatsappPhone(buyer.phone),due,balance,kind:sale.payment_method==='Boleto'?'Boleto':'Parcela',status,daysLate:status==='overdue'?Math.round((Date.parse(today+'T12:00:00Z')-Date.parse(due+'T12:00:00Z'))/86400000):0}];
  }).sort((a,b)=>a.due.localeCompare(b.due)||a.customerName.localeCompare(b.customerName,'pt-BR')||a.number-b.number);
 }
 export function paymentReminderMessage(rows:PaymentReminder[],store:string){
