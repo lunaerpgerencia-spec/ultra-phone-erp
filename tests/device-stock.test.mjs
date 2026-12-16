@@ -22,3 +22,13 @@ const cosmetics=Array.from({length:24},(_,index)=>({...makeup,id:'trio-'+index,m
 const variants=[{...cosmetics[0],id:'sold',status:'Vendido'},{...cosmetics[0],id:'pink',color:'Rosa'},{...cosmetics[0],id:'serial',serial:'A1'}];
 assert.deepEqual(stockRows(groupDeviceStock([...cosmetics,...variants])[0]).map(units=>units.length),[24,1,1,1]);
 assert.equal(stockRows(groupDeviceStock([a,b])[0]).length,2);
+
+// Perfumes must stay separate from makeup and behave as grouped, non-IMEI retail stock.
+const perfume={...makeup,id:'perfume-1',brand:'Marca de perfume',model:'Perfume teste 100 ml',barcode:'7891234567890',specs:{stock_section:'Produtos sem IMEI',retail_category:'Perfumes'}};
+const perfumes=[perfume,{...perfume,id:'perfume-2'}];
+assert.equal(nonImeiSection(' perfumes '),'Perfumes');
+assert.equal(deviceSection(perfume),'Perfumes');
+assert.equal(groupDeviceStock([makeup,...perfumes]).length,2);
+assert.equal(stockRows(groupDeviceStock(perfumes)[0])[0].length,2);
+assert.equal(customerProducts(perfumes)[0].section,'Perfumes');
+assert.equal(customerProducts(perfumes)[0].quantity,2);

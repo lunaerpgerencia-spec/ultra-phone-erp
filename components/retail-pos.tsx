@@ -4,7 +4,7 @@ import {DevicePhoto} from './device-photo';
 import {ShoppingCart,GripVertical,User,Percent,CreditCard,Wallet,CalendarDays,Settings,ArrowLeft,ArrowRight} from 'lucide-react';
 import {rpc,type DataSet,type Row} from '@/lib/data';
 import {cents,money,isoToday} from '@/lib/domain';
-import {groupDeviceStock,stockRows,deviceSection,promotionPrice} from '@/lib/device-stock';
+import {groupDeviceStock,stockRows,deviceSection,promotionPrice,retailStockSections} from '@/lib/device-stock';
 import type {PosLocation} from '@/lib/pos-history';
 import {paymentMethods} from './work-expenses';
 import './retail.css';
@@ -42,7 +42,7 @@ export function RetailPOS({canDateSale=false,data,storeId,email,onSaved,onCash,o
   setCart([...cart.filter(i=>lineKey(i)!==lineKey(items[0])||keep.has(i.id)),
    ...extra.map(d=>({...items[0],id:d.id}))]);
  };
- const sections=['Todos','Celulares','Tablets','Acessórios','Relógios','Artigos infantis','Maquiagem','Moto elétrica','Produtos sem IMEI','Promoções'];
+ const sections=['Todos','Celulares','Tablets','Acessórios','Relógios',...retailStockSections,'Moto elétrica','Produtos sem IMEI','Promoções'];
  const section=(d:Row)=>{const s=deviceSection(d);return ['iPhone','Samsung','Motorola','Xiaomi','HOTWAV'].includes(s)?'Celulares':s};
  const matches=available.filter(d=>(category==='Todos'||(category==='Promoções'?promotionPrice(d)!==null:section(d)===category))&&[d.brand,d.model,d.imei,d.imei2,d.serial,d.barcode,d.storage,d.color].join(' ').toLowerCase().includes(search.toLowerCase())).sort((a,b)=>(order.indexOf(a.id)<0?Infinity:order.indexOf(a.id))-(order.indexOf(b.id)<0?Infinity:order.indexOf(b.id)));
  const tiles=new Map<string,Row[]>();
