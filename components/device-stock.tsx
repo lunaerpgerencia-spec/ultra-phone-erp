@@ -62,7 +62,7 @@ type Props={category?:string;devices:Row[];query:string;editable:boolean;techFie
 export function DeviceStock({category,devices,query,editable,techFields,onEdit,onAdd,onLookup}:Props){
  const [section,setSection]=useState('Todas');
  const [search,setSearch]=useState('');
- const [status,setStatus]=useState(category==='Maquiagem'?'Disponível':'Todas');
+ const [status,setStatus]=useState(['Maquiagem','Perfumes'].includes(category||'')?'Disponível':'Todas');
  const [expanded,setExpanded]=useState<string|null>(null);
  const [labelError,setLabelError]=useState('');
  const [labelSelection,setLabelSelection]=useState<string[]>([]);
@@ -81,7 +81,7 @@ export function DeviceStock({category,devices,query,editable,techFields,onEdit,o
  return <div className="stock-list-layout">
   <div className="stock-list-summary"><span><strong>{devices.length}</strong> cadastrados</span><span><strong>{devices.filter(d=>d.status==='Disponível').length}</strong> disponíveis</span><span><strong>{all.length}</strong> modelos</span></div>
   <div className="stock-list-controls"><label className="stock-list-search"><Search size={17} aria-hidden="true"/><span className="stock-list-sr">Buscar no estoque</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar modelo, código, série ou IMEI"/></label><label>Situação <select value={status} onChange={e=>setStatus(e.target.value)}><option value="Todas">Todas as situações</option>{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select></label></div>
-  {!category&&<div className="stock-list-sections" aria-label="Seções do estoque">{['Todas',...sections].map(s=><button type="button" key={s} aria-pressed={section===s} onClick={()=>{setSection(s);if(s==='Maquiagem')setStatus('Disponível');else if(section==='Maquiagem')setStatus('Todas')}}>{s}</button>)}</div>}
+  {!category&&<div className="stock-list-sections" aria-label="Seções do estoque">{['Todas',...sections].map(s=><button type="button" key={s} aria-pressed={section===s} onClick={()=>{setSection(s);if(['Maquiagem','Perfumes'].includes(s))setStatus('Disponível');else if(['Maquiagem','Perfumes'].includes(section))setStatus('Todas')}}>{s}</button>)}</div>}
   <div className="stock-list-controls"><button type="button" className="btn secondary" disabled={!visibleLabels.length} onClick={()=>printLabels(visibleLabels)}><Printer size={15}/>Etiquetas dos resultados ({visibleLabels.length})</button><button type="button" className="btn secondary" disabled={!selectedLabels.length} onClick={()=>printLabels(selectedLabels)}><Printer size={15}/>Etiquetas selecionadas ({selectedLabels.length})</button><button type="button" className="btn secondary" disabled={!visibleLabels.length} onClick={()=>{setQuantities({});setLabelSelection(visibleLabels.map(d=>d.id))}}>Selecionar resultados</button><button type="button" className="btn secondary" onClick={()=>setLabelSelection([])}>Limpar seleção</button></div>
   {labelError&&<p role="alert">{labelError}</p>}
   <p className="stock-list-result" role="status">{count} {count===1?'produto encontrado':'produtos encontrados'}</p>

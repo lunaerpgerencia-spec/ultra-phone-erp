@@ -61,4 +61,17 @@ assert.equal(deviceSection({model:'Capa',product_type:'Acessórios'}),'Acessóri
 assert.equal(nonImeiSection('relogios'),'Relógios');
 assert.equal(nonImeiSection('iPhone'),undefined);
 console.log('PASS produtos: dados existentes preservados; celular exige IMEI; relógios, acessórios e moto sem IMEI; lote e repetição sem duplicatas; edição; venda Pix/cartão/carnê/troca; cancelamento; isolamento por loja.');
+
+// The perfume category must use the existing non-IMEI database pathway.
+const perfumeId=(await q('select save_device_details($1,$2,$3,$4,$5,$6,false,$7,$8,$9) id',
+ [null,store,{...product,brand:'Perfumaria teste',model:'Perfume 100 ml',serial:''},{stock_section:'Produtos sem IMEI',retail_category:'Perfumes'},'789000000003','Fornecedor','2026-11-01','PIX',crypto.randomUUID()])).rows[0].id;
+const perfume=(await q('select d.*,s.specs,s.barcode from devices d join device_specs s on s.id=d.id where d.id=$1',[perfumeId])).rows[0];
+assert.equal(perfume.product_type,'Produtos sem IMEI');
+assert.equal(perfume.imei,null);
+assert.equal(deviceSection(perfume),'Perfumes');
+assert.equal(perfume.barcode,'789000000003');
+const perfumeSale=(await sell([perfumeId],'PIX')).rows[0].id;
+assert.equal((await q('select status from devices where id=$1',[perfumeId])).rows[0].status,'Vendido');
+await q('select cancel_sale($1,$2)',[perfumeSale,'Cancelamento de teste']);
+assert.equal((await q('select status from devices where id=$1',[perfumeId])).rows[0].status,'Disponível');
 await db.close();
