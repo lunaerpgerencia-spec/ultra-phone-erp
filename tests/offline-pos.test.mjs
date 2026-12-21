@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {availableUnits,dayInBrazil,offlineArgs,queueSale} from '../lib/offline-pos.ts';
+const unit={id:'unit-a',label:'Caneca',code:'123',price:2500};
+const state={store:'store',owner:'operator',session:'cash',seller:'Vendedor',day:'2026-12-21',prepared:'2026-12-21T00:00:00Z',units:[unit,{...unit,id:'unit-b'}],pending:[],sent:[]};
+const draft={id:'sale-a',day:state.day,created:'2026-12-21T12:00:00Z',location:'Rua',items:[unit],method:'Dinheiro',total:2500,tendered:3000};
+const next=queueSale(state,draft);
+assert.equal(next.pending.length,1);
+assert.equal(availableUnits(next).length,1);
+assert.equal(queueSale(next,draft),next);
+assert.throws(()=>queueSale(next,{...draft,id:'other'}),/indisponível/);
+assert.throws(()=>queueSale(state,{...draft,items:[unit,unit],total:5000,tendered:5000}),/indisponível/);
+assert.throws(()=>queueSale(state,{...draft,day:'2026-12-22'}),/data/);
+assert.throws(()=>queueSale(state,{...draft,total:100}),/pagamento/);
+assert.throws(()=>queueSale(state,{...draft,tendered:2400}),/pagamento/);
+assert.deepEqual(offlineArgs(next,draft),{p_store:'store',p_session:'cash',p_day:'2026-12-21',p_location:'Rua',p_items:[{id:'unit-a',price_cents:2500}],p_method:'Dinheiro',p_total:2500,p_tendered:3000,p_request:'sale-a',p_seller:'Vendedor'});
+assert.equal(availableUnits({...next,pending:[],sent:[draft]}).length,1);
+assert.equal(dayInBrazil(new Date('2026-12-22T01:00:00Z')),'2026-12-21');
+console.log('Offline PDV: 10 checks passed.');
