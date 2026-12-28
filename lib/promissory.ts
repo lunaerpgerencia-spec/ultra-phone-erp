@@ -1,12 +1,16 @@
 import type {Row,DataSet} from './data';
+export function canIssuePromissory(sale:Row):boolean{
+ return sale.status==='Ativa'&&sale.payment_method==='Carnê';
+}
 export function openNotes(data:DataSet,sale:Row):Array<Row&{balance:number}>{
- if(sale.status!=='Ativa')return [];
+ if(!canIssuePromissory(sale))return [];
  return data.installments.filter(p=>p.sale_id===sale.id&&!p.canceled).map((p):Row&{balance:number}=>({...p,balance:Number(p.amount_cents)-data.receipts.filter(r=>r.installment_id===p.id).reduce((sum,r)=>sum+Number(r.amount_cents),0)})).filter(p=>p.balance>0).sort((a,b)=>a.number-b.number);
 }
 export function brazilToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 // Standard PDF fonts use WinAnsi; octal escapes keep offsets byte-exact.
 function literal(s:string){return '('+Array.from(s).map(c=>{const n=c.charCodeAt(0);return n>=32&&n<=126&&!['(',')','\\'].includes(c)?c:'\\'+(n<=255?n:63).toString(8).padStart(3,'0')}).join('')+')'}
 export function notePDF(sale:Row,notes:Row[],debtor:Row,creditor:string){
+ if(!canIssuePromissory(sale))throw Error('Promissórias são exclusivas de vendas ativas no carnê.');
  const objects:string[]=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
  const pages:number[]=[];
  const money=(n:number)=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
