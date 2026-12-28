@@ -58,3 +58,118 @@
 .promissory-sheet .promissory-signature{margin:7mm auto 2mm;padding-top:1mm}
 .promissory-sheet small{font-size:7px;line-height:1.2}
 }
+
+/* Ultra Phone / Azul Titanium. Screen-only: preserve thermal and A4 receipts. */
+@media screen {
+  .sidebar .nav-group {display:grid;gap:3px;padding:8px 0 10px}
+  .sidebar .nav-group + .nav-group {border-top:1px solid #668ab72b}
+  .sidebar .nav-group .nav-caption {text-transform:uppercase;padding:5px 11px 7px;line-height:1.2;letter-spacing:1.15px}
+  .sidebar .nav-group button {width:100%;min-height:38px}
+  .retail-donut {width:min(100%,200px);height:200px;flex-shrink:0;display:grid;place-items:center}
+  .retail-donut .empty {min-height:180px;width:100%;margin:0;font-size:13px;color:var(--sub)}
+  .retail-chart-body {justify-content:center}
+  .retail-chart-body ul {min-width:min(100%,190px)}
+  .retail-chart-body li i {flex-shrink:0}
+  .retail-chart-body li strong {white-space:nowrap;font-variant-numeric:tabular-nums}
+  .app:not(.light) {
+    --bg:#080e20;--panel:#111d35;--panel-deep:#0b1529;--stroke:#30435e;--txt:#f0f5ff;--sub:#a5b5d1;
+    --card:#111d35;--secondary:#172b49;--muted:#172b49;--muted-foreground:#a5b5d1;--border:#30435e;--primary:#3168e8;--accent:#1b3355;--ring:#7cb4ff;
+    --titanium-panel:linear-gradient(135deg,#142943f5 0%,#111e35fa 44%,#0e172c 100%);
+    background:radial-gradient(ellipse at 74% 0%,#1f61aa4f,transparent 42%),radial-gradient(ellipse at 10% 65%,#123b754a,transparent 52%),var(--bg);
+    background-attachment:fixed;
+  }
+  .app:not(.light) .sidebar {background:linear-gradient(172deg,#152b49 0%,#101e35 30%,#0c1429 72%,#13294a 100%);box-shadow:5px 0 28px #03071150;border-color:#5b82b63d;scrollbar-width:thin;scrollbar-color:#385672 transparent}
+  .app:not(.light) .brand {padding:10px 0 13px}
+  .app:not(.light) .brand img {width:150px;height:92px;object-fit:contain}
+  .app:not(.light) .brand span {font-size:9px;color:#9cb9e2;letter-spacing:2px}
+  .app:not(.light) .nav-caption {color:#a1b6d4;font-size:10px}
+  .app:not(.light) .sidebar nav button {font-size:13px;gap:10px;color:#c0cfe6;border-radius:8px;padding:8px 10px;line-height:1.35}
+  .app:not(.light) .sidebar nav button svg {color:#86a9db}
+  .app:not(.light) .sidebar nav button:hover {background:#29476880;color:white;border-color:#6689b945}
+  .app:not(.light) .sidebar nav button.active {background:linear-gradient(105deg,#254e95,#20355f);border-color:#78a6fa70;color:#fff;box-shadow:inset 3px 0 #77b7ff,0 4px 16px #020b2540}
+  .app:not(.light) .sidebar nav button.active svg {color:#b7daff}
+  .app:not(.light) .next-caption {padding-top:15px}
+  .app:not(.light) .next-nav {color:#8ca3c8}
+  .app:not(.light) .side-bottom {border-color:#688ab62b}
+  .app:not(.light) .side-bottom small {color:#a1b6d4}
+  .app:not(.light) .topbar {background:#0d1a30dc;border-color:#5b82b636}
+  .app:not(.light) .global-search {background:#0915289e;border:1px solid #45638765;border-radius:10px;padding:0 13px;color:#9bbce7;min-width:0;max-width:610px}
+  .app:not(.light) .global-search input {font-size:13px;min-width:0}
+  .app:not(.light) .global-search input:focus {box-shadow:none!important}
+  .app:not(.light) .global-search:focus-within {border-color:#7bb5ff}
+  .app:not(.light) .eyebrow {color:#8ea9d1;font-size:10px}
+  .app:not(.light) .page-heading h1 {font-size:clamp(24px,2.3vw,34px);font-weight:650;letter-spacing:-.9px;line-height:1.16;margin:0}
+  .app:not(.light) .date-chip {background:#101e35;border-color:#39577c;color:#b9cce8}
+  .app:not(.light) .btn.primary {background:linear-gradient(120deg,#377ee9,#395bc9);border-color:#78aaff77;box-shadow:0 5px 18px #194ea23d}
+  .app:not(.light) .btn.primary:hover {background:linear-gradient(120deg,#438af2,#4a6dda)}
+  .app:not(.light) .btn.secondary {background:#162740;border-color:#3b5575}
+  .app:not(.light) .btn.secondary:hover,.app:not(.light) .btn[aria-pressed="true"] {background:#294b7a;border-color:#7aaeff;color:#fff}
+  .app:not(.light) .panel,.app:not(.light) .metric {background:var(--titanium-panel);border:1px solid #5979a74f;border-radius:15px;box-shadow:0 9px 28px #02071640,inset 0 1px #b5ccfb0d}
+  .app:not(.light) .panel-head h2 {font-size:15px;font-weight:650}
+  .app:not(.light) .panel-head p {font-size:12px}
+  .app:not(.light) .retail-toolbar {padding:12px;background:#0b1629bb;border:1px solid #3e577b70;border-radius:12px;gap:10px;margin-bottom:20px}
+  .app:not(.light) .retail-toolbar label {display:flex;align-items:center;gap:6px;color:#c3d2e9}
+  .app:not(.light) .retail-toolbar input {color-scheme:dark}
+  .app:not(.light) .retail-toolbar .operations-actions {margin:0;gap:6px}
+  .app:not(.light) .retail-kpi {--kpi:#58b3ff;min-width:0;min-height:154px;padding:20px 18px 22px;gap:8px;border-top:2px solid var(--kpi);background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--kpi) 15%,transparent),transparent 70%),var(--titanium-panel)}
+  .app:not(.light) .retail-kpi.kpi-1 {--kpi:#40d6bb}
+  .app:not(.light) .retail-kpi.kpi-2 {--kpi:#f0b975}
+  .app:not(.light) .retail-kpi.kpi-3 {--kpi:#a99aff}
+  .app:not(.light) .retail-kpi>span {font-size:13px;font-weight:600;color:#c4d5ed}
+  .app:not(.light) .retail-kpi strong {font-size:clamp(19px,2vw,31px);font-weight:700;letter-spacing:-.8px;margin:4px 0 0;color:var(--txt);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .app:not(.light) .retail-kpi small {font-size:11px;line-height:1.4;color:var(--sub);margin-top:auto}
+  .app:not(.light) .chart-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .app:not(.light) .retail-chart {padding:20px;min-height:285px}
+  .app:not(.light) .retail-chart h2 {font-size:17px;font-weight:650;letter-spacing:-.25px;margin:0 0 10px}
+  .app:not(.light) .retail-chart-body li {font-size:12px;line-height:1.35}
+  .app:not(.light) .retail-chart-body li strong {font-weight:650;color:#edf5ff}
+  .app:not(.light) .retail-note {color:var(--sub);opacity:1;font-size:12px}
+  .app:not(.light) .management-panel {padding:0 16px 16px}
+  .app:not(.light) .management-metrics .metric {min-width:0;padding:15px}
+  .app:not(.light) .management-metrics .metric>span {font-size:12px;color:#c2d1e8;font-weight:600}
+  .app:not(.light) .management-metrics .metric strong {overflow-wrap:anywhere}
+  .app:not(.light) .management-metrics .metric small {font-size:10px;line-height:1.4}
+  .app:not(.light) .device-card,.app:not(.light) .report-links button {background:#101e34;border-color:#46618566;border-radius:12px}
+  .app:not(.light) .table-wrap th {font-size:11px;background:#0d1a30}
+  .app:not(.light) .table-wrap td,.app:not(.light) .table-wrap td strong {font-size:12px}
+  .app:not(.light) .table-wrap td small {font-size:11px}
+  .app:not(.light) .table-wrap tbody tr:hover {background:#537db315}
+  .app:not(.light) .stock-list-sections button[aria-pressed="true"] {background:linear-gradient(100deg,#3367c6,#2c4d99);border-color:#84b6ff}
+  .app:not(.light) main {padding-bottom:24px}
+}
+@media screen and (min-width:1201px){
+  .app:not(.light) .sidebar {width:248px;padding-inline:15px}
+  .app:not(.light) .workspace {margin-left:248px}
+  .app:not(.light) main {padding-top:27px}
+}
+@media screen and (max-width:1250px){
+  .app:not(.light) .retail-chart-body {flex-direction:column;align-items:stretch}
+  .app:not(.light) .retail-donut {align-self:center}
+  .app:not(.light) .retail-chart-body ul {width:100%;margin:0}
+}
+@media screen and (max-width:1000px){
+  .app:not(.light) .retail-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app:not(.light) .chart-row {grid-template-columns:minmax(0,1fr)}
+  .app:not(.light) .retail-chart-body {flex-direction:row;align-items:center}
+  .app:not(.light) .retail-chart-body ul {flex:1}
+}
+@media screen and (max-width:650px){
+  .app:not(.light) .sidebar.show {width:min(280px,85vw);box-shadow:0 0 0 100vw #000a}
+  .app:not(.light) .sidebar nav button {font-size:14px;min-height:43px}
+  .app:not(.light) .global-search {padding:0 8px}
+  .app:not(.light) .global-search input {font-size:11px}
+  .app:not(.light) .page-heading {flex-wrap:wrap}
+  .app:not(.light) .heading-actions {padding-top:0;justify-content:flex-start}
+  .app:not(.light) .retail-toolbar {padding:10px;gap:8px}
+  .app:not(.light) .retail-toolbar label {flex:1 1 115px;flex-wrap:wrap}
+  .app:not(.light) .retail-toolbar input {width:100%;min-width:0}
+  .app:not(.light) .retail-kpi {min-height:134px;padding:14px 11px;gap:7px}
+  .app:not(.light) .retail-kpi>span {font-size:12px}
+  .app:not(.light) .retail-kpi strong {font-size:clamp(18px,5.2vw,24px)}
+  .app:not(.light) .retail-kpi small {font-size:10px}
+  .app:not(.light) .retail-chart {padding:15px}
+  .app:not(.light) .retail-chart-body {flex-direction:column;align-items:stretch}
+  .app:not(.light) .retail-chart-body ul {width:100%}
+  .app:not(.light) .management-panel {padding:0 12px 12px}
+}
+@media screen and (prefers-reduced-motion:reduce){.app:not(.light) button{transition:none}}
